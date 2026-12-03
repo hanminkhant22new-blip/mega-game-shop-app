@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mega Game Shop</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#101321;
+ color:white;
+}
+header{
+ background:#191f35;
+ padding:24px 18px;
+ text-align:center;
+}
+header h1{color:#ffd34e;margin:5px}
+header p{color:#b8bfd3}
+.container{padding:20px}
+h2{color:#ffd34e}
+.card{
+ background:#202941;
+ padding:20px;
+ border-radius:15px;
+ margin:15px 0;
+ border:1px solid #384568;
+}
+.card h3{margin-top:0}
+button{
+ width:100%;
+ padding:14px;
+ border:0;
+ border-radius:10px;
+ background:#ffd34e;
+ color:#171b29;
+ font-size:16px;
+ font-weight:bold;
+}
+footer{
+ text-align:center;
+ padding:25px;
+ color:#aab1c5;
+}
+</style>
+</head>
+<body>
+<header>
+<h1> MEGA GAME SHOP</h1>
+<p>Welcome to Mega Game Shop</p>
+</header>
+
+<div class="container">
+<h2>Choose Your Game</h2>
+
+<div class="card">
+<h3> MLBB Diamond</h3>
+<p>Mobile Legends Diamond Top Up</p>
+<button onclick="choose('MLBB Diamond')">Select MLBB</button>
+</div>
+
+<div class="card">
+<h3> PUBG UC</h3>
+<p>PUBG Mobile UC Top Up</p>
+<button onclick="choose('PUBG UC')">Select PUBG</button>
+</div>
+
+<div class="card">
+<h3> HOK</h3>
+<p>Honor of Kings Top Up</p>
+<button onclick="choose('HOK')">Select HOK</button>
+</div>
+</div>
+
+<footer>
+ 2026 Mega Game Shop
+</footer>
+
+<script>
+function choose(game){
+ alert(game + " ကို ရွေးချယ်ထားပါတယ်။");
+}
+</script>
+</body>
+</html>
