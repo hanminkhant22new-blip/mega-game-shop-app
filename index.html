@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="my">
 <head>
@@ -14,21 +15,61 @@ body{
 }
 header{
  background:#191f35;
- padding:24px 18px;
+ padding:25px 15px;
  text-align:center;
+ border-bottom:2px solid #ffd34e;
 }
 header h1{color:#ffd34e;margin:5px}
 header p{color:#b8bfd3}
-.container{padding:20px}
-h2{color:#ffd34e}
+.container{padding:16px;max-width:650px;margin:auto}
+h2,h3{color:#ffd34e}
+.section-title{
+ margin-top:28px;
+ padding-bottom:9px;
+ border-bottom:1px solid #384568;
+}
+.package-grid{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:10px;
+}
+.package{
+ background:#202941;
+ border:1px solid #384568;
+ border-radius:12px;
+ padding:14px 8px;
+ text-align:center;
+ cursor:pointer;
+}
+.package:active{transform:scale(.98)}
+.package.selected{
+ border:2px solid #ffd34e;
+ background:#303951;
+}
+.package strong{display:block;font-size:17px}
+.package span{
+ display:block;
+ color:#ffd34e;
+ margin-top:8px;
+ font-weight:bold;
+}
 .card{
  background:#202941;
- padding:20px;
- border-radius:15px;
+ padding:18px;
+ border-radius:14px;
  margin:15px 0;
  border:1px solid #384568;
 }
-.card h3{margin-top:0}
+label{display:block;margin:13px 0 7px}
+input,select{
+ width:100%;
+ padding:13px;
+ border:1px solid #536080;
+ border-radius:9px;
+ background:#101a30;
+ color:white;
+ font-size:16px;
+}
 button{
  width:100%;
  padding:14px;
@@ -38,6 +79,24 @@ button{
  color:#171b29;
  font-size:16px;
  font-weight:bold;
+ cursor:pointer;
+ margin-top:14px;
+}
+button:disabled{opacity:.5}
+#selectedInfo{
+ color:#ffd34e;
+ font-weight:bold;
+ line-height:1.8;
+}
+#result{
+ display:none;
+ background:#183b32;
+ border:1px solid #43b58a;
+ border-radius:12px;
+ padding:15px;
+ margin-top:15px;
+ line-height:1.8;
+ overflow-wrap:anywhere;
 }
 footer{
  text-align:center;
@@ -47,40 +106,158 @@ footer{
 </style>
 </head>
 <body>
+
 <header>
 <h1> MEGA GAME SHOP</h1>
 <p>Welcome to Mega Game Shop</p>
 </header>
 
 <div class="container">
-<h2>Choose Your Game</h2>
+
+<h2> MLBB Diamond Packages</h2>
+<p>မိမိဝယ်ယူလိုသော Package ကို ရွေးချယ်ပါ။</p>
+
+<h3 class="section-title"> Special Packages</h3>
+<div class="package-grid" id="special"></div>
+
+<h3 class="section-title"> Double Diamond Packages</h3>
+<div class="package-grid" id="double"></div>
+
+<h3 class="section-title"> Diamond Packages</h3>
+<div class="package-grid" id="diamonds"></div>
 
 <div class="card">
-<h3> MLBB Diamond</h3>
-<p>Mobile Legends Diamond Top Up</p>
-<button onclick="choose('MLBB Diamond')">Select MLBB</button>
+<h2> Order Information</h2>
+<p id="selectedInfo">Package မရွေးရသေးပါ။</p>
+
+<label>Game ID</label>
+<input id="gameId" placeholder="Game ID ထည့်ပါ">
+
+<label>Server ID</label>
+<input id="serverId" placeholder="Server ID ထည့်ပါ">
+
+<label>Payment Method</label>
+<select id="payment">
+<option value="">Payment ရွေးပါ</option>
+<option>KBZPay</option>
+<option>WavePay</option>
+<option>AYA Pay</option>
+</select>
+
+<button onclick="submitOrder()">Order တင်မည်</button>
+
+<div id="result"></div>
 </div>
 
-<div class="card">
-<h3> PUBG UC</h3>
-<p>PUBG Mobile UC Top Up</p>
-<button onclick="choose('PUBG UC')">Select PUBG</button>
 </div>
 
-<div class="card">
-<h3> HOK</h3>
-<p>Honor of Kings Top Up</p>
-<button onclick="choose('HOK')">Select HOK</button>
-</div>
-</div>
-
-<footer>
- 2026 Mega Game Shop
-</footer>
+<footer> 2026 Mega Game Shop</footer>
 
 <script>
-function choose(game){
- alert(game + " ကို ရွေးချယ်ထားပါတယ်။");
+const packages = {
+ special: [
+  ["WP",8300],
+  ["MEB",21200],
+  ["TP",43500],
+  ["WEB",4300]
+ ],
+ double: [
+  ["50+50",4350],
+  ["150+150",12950],
+  ["250+250",20850],
+  ["500+500",42850]
+ ],
+ diamonds: [
+  ["5",800],
+  ["11",1300],
+  ["22",2400],
+  ["55",5500],
+  ["86",6800],
+  ["110",11000],
+  ["172",13400],
+  ["257",19600],
+  ["343",26300],
+  ["429",32900],
+  ["514",39100],
+  ["600",45800],
+  ["706",52700],
+  ["792",59500],
+  ["878",66100],
+  ["963",72300],
+  ["1049",79000],
+  ["1135",85600],
+  ["1412",105200],
+  ["1584",118500],
+  ["1755",131300],
+  ["2195",158700],
+  ["2538",184600],
+  ["2901",210700],
+  ["3244",236700],
+  ["3688",263900],
+  ["5532",397100],
+  ["9288",658400]
+ ]
+};
+
+let selected = null;
+
+function money(value){
+ return value.toLocaleString("en-US") + " Ks";
+}
+
+function showPackages(id){
+ const area = document.getElementById(id);
+ packages[id].forEach(item=>{
+  const div = document.createElement("div");
+  div.className = "package";
+  div.innerHTML =
+   "<strong>" + item[0] + "</strong>" +
+   "<span>" + money(item[1]) + "</span>";
+
+  div.onclick = ()=>{
+   document.querySelectorAll(".package").forEach(p=>{
+    p.classList.remove("selected");
+   });
+   div.classList.add("selected");
+   selected = item;
+   document.getElementById("selectedInfo").innerText =
+    item[0] + " Package  " + money(item[1]);
+   document.getElementById("result").style.display="none";
+  };
+  area.appendChild(div);
+ });
+}
+
+showPackages("special");
+showPackages("double");
+showPackages("diamonds");
+
+function submitOrder(){
+ const gameId = document.getElementById("gameId").value.trim();
+ const serverId = document.getElementById("serverId").value.trim();
+ const payment = document.getElementById("payment").value;
+ const result = document.getElementById("result");
+
+ if(!selected){
+  alert("Package အရင်ရွေးပါ။");
+  return;
+ }
+ if(!gameId || !serverId || !payment){
+  alert("Game ID, Server ID နဲ့ Payment Method ဖြည့်ပါ။");
+  return;
+ }
+
+ result.style.display="block";
+ result.innerHTML =
+  "<h3> Order Summary</h3>" +
+  "Shop: Mega Game Shop<br>" +
+  "Game: MLBB Diamond<br>" +
+  "Package: " + selected[0] + "<br>" +
+  "Price: " + money(selected[1]) + "<br>" +
+  "Game ID: " + gameId + "<br>" +
+  "Server ID: " + serverId + "<br>" +
+  "Payment: " + payment +
+  "<p>ဒီ Order Summary ကို စစ်ဆေးပါ။</p>";
 }
 </script>
 </body>
